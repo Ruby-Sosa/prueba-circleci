@@ -22,8 +22,8 @@ public class DAOUsuarioMySQL implements IDAOUsuario {
             // Establish the driver connector
             Class.forName("com.mysql.cj.jdbc.Driver");
             // Set the URI for connecting the MySql database
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:3307/calidadSoftware2024", "root",
-                    "123456");
+            connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/calidadsoftware2026", "root",
+                    "Rubysosa1");
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -133,22 +133,28 @@ public class DAOUsuarioMySQL implements IDAOUsuario {
     }
 
     // -------------------------------------------------------
-    // update — actualiza nombre y password; retorna el usuario
+    // update — actualiza nombre, email y password
     // -------------------------------------------------------
     @Override
     public Usuario update(Usuario u) {
-        String sql = "UPDATE Usuario SET nombre = ?, password = ? WHERE id = ?";
+        String sql = "UPDATE Usuario SET nombre = ?, email = ?, password = ? WHERE id = ?";
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, u.getNombre());
-            ps.setString(2, u.getPassword());
-            ps.setInt(3, u.getId());
+            ps.setString(2, u.getEmail());
+            ps.setString(3, u.getPassword());
+            ps.setInt(4, u.getId());
+
             int filas = ps.executeUpdate();
+
             if (filas == 0) {
                 throw new RuntimeException("No se encontró usuario con id: " + u.getId());
             }
+
         } catch (SQLException e) {
             throw new RuntimeException("Error al actualizar usuario con id: " + u.getId(), e);
         }
+
         return findById(u.getId());
     }
 }

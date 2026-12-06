@@ -235,9 +235,10 @@ public class UsuarioServicioTest {
 
     @Test
     public void testFindAllUsers() {
-        // Arrange
-        servicio.createUser("Usuario 1", "u1@correo.com", "12345678");
-        servicio.createUser("Usuario 2", "u2@correo.com", "12345678");
+        // Arrange: precargamos directamente en el HashMap sin llamar a createUser
+        baseDeDatos.put(1, new Usuario("Usuario 1", "u1@correo.com", "12345678", 1));
+        baseDeDatos.put(2, new Usuario("Usuario 2", "u2@correo.com", "12345678", 2));
+        idCounter = 2;
 
         // Act
         List<Usuario> lista = servicio.findAllUsers();
@@ -245,25 +246,30 @@ public class UsuarioServicioTest {
         // Assert
         assertNotNull(lista);
         assertEquals(2, lista.size());
+        verify(dao).findAll();
     }
 
     @Test
     public void testFindUserById() {
-        // Arrange
-        Usuario creado = servicio.createUser("Carlos", "carlos@correo.com", "12345678");
+        // Arrange: precargamos directamente en el HashMap sin llamar a createUser
+        baseDeDatos.put(1, new Usuario("Carlos", "carlos@correo.com", "12345678", 1));
+        idCounter = 1;
 
         // Act
-        Usuario encontrado = servicio.findUserById(creado.getId());
+        Usuario encontrado = servicio.findUserById(1);
 
         // Assert
         assertNotNull(encontrado);
+        assertEquals(1, encontrado.getId());
         assertEquals("Carlos", encontrado.getNombre());
+        verify(dao).findById(1);
     }
 
     @Test
     public void testFindUserByEmail() {
-        // Arrange
-        servicio.createUser("Carlos", "carlos@correo.com", "12345678");
+        // Arrange: precargamos directamente en el HashMap sin llamar a createUser
+        baseDeDatos.put(1, new Usuario("Carlos", "carlos@correo.com", "12345678", 1));
+        idCounter = 1;
 
         // Act
         Usuario encontrado = servicio.findUserByEmail("carlos@correo.com");
@@ -271,14 +277,15 @@ public class UsuarioServicioTest {
         // Assert
         assertNotNull(encontrado);
         assertEquals("Carlos", encontrado.getNombre());
+        verify(dao).findUserByEmail("carlos@correo.com");
     }
 
     @Test
     public void testUpdateUser_CaminoFeliz() {
-        // Arrange
-        Usuario original = servicio.createUser("Carlos", "carlos@correo.com", "12345678");
-        Usuario datosNuevos = new Usuario("Carlos Modificado", "carlos@correo.com", "nuevaPassword123",
-                original.getId());
+        // Arrange: precargamos directamente en el HashMap sin llamar a createUser
+        baseDeDatos.put(1, new Usuario("Carlos", "carlos@correo.com", "12345678", 1));
+        idCounter = 1;
+        Usuario datosNuevos = new Usuario("Carlos Modificado", "carlos.modificado@correo.com", "nuevaPassword123", 1);
 
         // Act
         Usuario actualizado = servicio.updateUser(datosNuevos);
@@ -287,7 +294,9 @@ public class UsuarioServicioTest {
         assertNotNull(actualizado);
         assertEquals("Carlos Modificado", actualizado.getNombre());
         assertEquals("nuevaPassword123", actualizado.getPassword());
-        assertEquals("Carlos Modificado", baseDeDatos.get(original.getId()).getNombre());
+        assertEquals("Carlos Modificado", baseDeDatos.get(1).getNombre());
+        verify(dao).findById(1);
+        verify(dao).update(any(Usuario.class));
     }
 
     @Test(expected = IllegalArgumentException.class)

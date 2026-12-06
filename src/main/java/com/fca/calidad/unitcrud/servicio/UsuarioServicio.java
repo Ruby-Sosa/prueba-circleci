@@ -98,7 +98,14 @@ public class UsuarioServicio {
                 && user.getPassword().length() <= 16) {
             userOld.setPassword(user.getPassword());
         }
+        // Actualizar email si no está vacío y no pertenece a otro usuario
+        if (user.getEmail() != null && user.getEmail().contains("@")) {
+            Usuario existente = dao.findUserByEmail(user.getEmail());
 
+            if (existente == null || existente.getId() == user.getId()) {
+                userOld.setEmail(user.getEmail());
+            }
+        }
         return dao.update(userOld);
     }
 
