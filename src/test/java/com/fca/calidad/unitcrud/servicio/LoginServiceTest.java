@@ -1,4 +1,4 @@
-package com.fca.calidad.unitarias;
+package com.fca.calidad.unitcrud.servicio;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -11,7 +11,6 @@ import org.junit.Test;
 
 import com.fca.calidad.unitcrud.dao.IDAOUsuario;
 import com.fca.calidad.unitcrud.modelo.Usuario;
-import com.fca.calidad.unitcrud.servicio.LoginService;
 
 public class LoginServiceTest {
 
@@ -68,4 +67,3 @@ public class LoginServiceTest {
         verify(dao).findUserByEmail("noexiste@correo.com");
     }
 }
-

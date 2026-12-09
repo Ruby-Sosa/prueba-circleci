@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset>
+    <Usuario id="2"
+             nombre="Ruby Sosa"
+             email="ruby.sosa@correo.com"
+             password="ruby123" />
+</dataset>

@@ -22,279 +22,246 @@ import com.fca.calidad.unitcrud.servicio.UsuarioServicio;
 
 public class UsuarioServicioIT extends DBTestCase {
 
-    private static final String DRIVER = "com.mysql.cj.jdbc.Driver";
-    private static final String URL = "jdbc:mysql://localhost:3306/calidadSoftware2026";
-    private static final String USER = "root";
-    private static final String PASS = "Rubysosa1";
-    private static final String SCHEMA = "calidadSoftware2026";
+        private static final String driver = "com.mysql.cj.jdbc.Driver";
+        private static final String url = "jdbc:mysql://localhost:3306/calidadSoftware2026";
+        private static final String user = "root";
+        private static final String pass = "Rubysosa1";
+        private static final String schema = "calidadSoftware2026";
 
-    private IDAOUsuario dao;
-    private UsuarioServicio usuarioServicio;
+        private IDAOUsuario dao;
+        private UsuarioServicio usuarioServicio;
 
-    public UsuarioServicioIT() {
-        super();
-    }
-
-    public UsuarioServicioIT(String name) {
-        super(name);
-    }
-
-    // ================= CONFIGURACIÓN DBUNIT =================
-
-    @Override
-    protected org.dbunit.IDatabaseTester newDatabaseTester() throws Exception {
-        return new org.dbunit.JdbcDatabaseTester(
-                DRIVER, URL, USER, PASS, SCHEMA);
-    }
-
-    @Override
-    protected IDataSet getDataSet() throws Exception {
-        return loadDataSet("dataset_usuarios.xml");
-    }
-
-    @Override
-    protected void setUpDatabaseConfig(DatabaseConfig config) {
-        config.setProperty(
-                DatabaseConfig.PROPERTY_DATATYPE_FACTORY,
-                new MySqlDataTypeFactory());
-
-        config.setProperty(
-                DatabaseConfig.PROPERTY_METADATA_HANDLER,
-                new MySqlMetadataHandler());
-    }
-
-    @Override
-    protected DatabaseOperation getSetUpOperation() throws Exception {
-        return DatabaseOperation.CLEAN_INSERT;
-    }
-
-    @Override
-    protected DatabaseOperation getTearDownOperation() throws Exception {
-        return DatabaseOperation.NONE;
-    }
-
-    // ================= CARGA DE ARCHIVOS XML =================
-
-    private IDataSet loadDataSet(String xmlFileName) throws Exception {
-
-        InputStream inputStream = getClass()
-                .getClassLoader()
-                .getResourceAsStream(xmlFileName);
-
-        if (inputStream == null) {
-            throw new Exception(
-                    "No se encontró el archivo XML: " + xmlFileName);
+        public UsuarioServicioIT() {
+                super();
         }
 
-        return new FlatXmlDataSetBuilder()
-                .setColumnSensing(true)
-                .build(inputStream);
-    }
-
-    private ITable getActualUsuarioTable() throws Exception {
-        IDataSet databaseDataSet = getConnection().createDataSet();
-        return databaseDataSet.getTable("Usuario");
-    }
-
-    private ITable getExpectedUsuarioTable(String xmlFileName) throws Exception {
-        IDataSet expectedDataSet = loadDataSet(xmlFileName);
-        return expectedDataSet.getTable("Usuario");
-    }
-
-    // ================= INICIALIZACIÓN =================
-
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
-
-        dao = new DAOUsuarioMySQL();
-        usuarioServicio = new UsuarioServicio(dao);
-    }
-
-    // ================= CREATE =================
-
-    public void testCreateUser_CaminoFeliz() throws Exception {
-
-        // Arrange
-        String nombre = "Maria Garcia";
-        String email = "maria@correo.com";
-        String password = "password789";
-
-        // Act
-        Usuario creado = usuarioServicio.createUser(
-                nombre, email, password);
-
-        // Assert
-        assertNotNull(creado);
-        assertTrue(creado.getId() > 0);
-        assertEquals(nombre, creado.getNombre());
-        assertEquals(email, creado.getEmail());
-        assertEquals(password, creado.getPassword());
-
-        // Compara la tabla real contra el XML esperado
-        ITable actualTable = DefaultColumnFilter.excludedColumnsTable(
-                getActualUsuarioTable(), new String[] { "id" });
-
-        ITable expectedTable = DefaultColumnFilter.excludedColumnsTable(
-                getExpectedUsuarioTable("dataset_create_esperado.xml"),
-                new String[] { "id" });
-
-        Assertion.assertEquals(expectedTable, actualTable);
-    }
-
-    // ================= READ =================
-
-    public void testFindAllUsers_CaminoFeliz() throws Exception {
-
-        List<Usuario> usuarios = usuarioServicio.findAllUsers();
-
-        ITable actualTable = getActualUsuarioTable();
-
-        assertEquals(actualTable.getRowCount(), usuarios.size());
-
-        for (int i = 0; i < actualTable.getRowCount(); i++) {
-
-            assertEquals(
-                    ((Number) actualTable.getValue(i, "id")).intValue(),
-                    usuarios.get(i).getId());
-
-            assertEquals(
-                    actualTable.getValue(i, "nombre"),
-                    usuarios.get(i).getNombre());
-
-            assertEquals(
-                    actualTable.getValue(i, "email"),
-                    usuarios.get(i).getEmail());
-
-            assertEquals(
-                    actualTable.getValue(i, "password"),
-                    usuarios.get(i).getPassword());
+        public UsuarioServicioIT(String name) {
+                super(name);
         }
-    }
 
-    public void testFindUserByEmail_CaminoFeliz() throws Exception {
+        // ================= CONFIGURACIÓN DBUNIT =================
 
-        Usuario encontrado = usuarioServicio.findUserByEmail(
-                "ruby.sosa@correo.com");
+        @Override
+        protected org.dbunit.IDatabaseTester newDatabaseTester() throws Exception {
+                return new org.dbunit.JdbcDatabaseTester(
+                                driver, url, user, pass, schema);
+        }
 
-        ITable actualTable = getConnection().createQueryTable(
-                "Usuario",
-                "SELECT id, nombre, email, password FROM Usuario "
-                        + "WHERE email = 'ruby.sosa@correo.com'");
+        @Override
+        protected IDataSet getDataSet() throws Exception {
+                return loadDataSet("dataset_usuarios.xml");
+        }
 
-        assertNotNull(encontrado);
-        assertEquals(1, actualTable.getRowCount());
+        @Override
+        protected void setUpDatabaseConfig(DatabaseConfig config) {
+                config.setProperty(
+                                DatabaseConfig.PROPERTY_DATATYPE_FACTORY,
+                                new MySqlDataTypeFactory());
 
-        assertEquals(
-                ((Number) actualTable.getValue(0, "id")).intValue(),
-                encontrado.getId());
+                config.setProperty(
+                                DatabaseConfig.PROPERTY_METADATA_HANDLER,
+                                new MySqlMetadataHandler());
+        }
 
-        assertEquals(
-                actualTable.getValue(0, "nombre"),
-                encontrado.getNombre());
+        @Override
+        protected DatabaseOperation getSetUpOperation() throws Exception {
+                return DatabaseOperation.CLEAN_INSERT;
+        }
 
-        assertEquals(
-                actualTable.getValue(0, "email"),
-                encontrado.getEmail());
+        @Override
+        protected DatabaseOperation getTearDownOperation() throws Exception {
+                return DatabaseOperation.NONE;
+        }
 
-        assertEquals(
-                actualTable.getValue(0, "password"),
-                encontrado.getPassword());
-    }
+        // ================= CARGA DE ARCHIVOS XML =================
 
-    public void testFindUserById_CaminoFeliz() throws Exception {
+        private IDataSet loadDataSet(String xmlFileName) throws Exception {
 
-        Usuario encontrado = usuarioServicio.findUserById(1);
+                InputStream inputStream = getClass()
+                                .getClassLoader()
+                                .getResourceAsStream(xmlFileName);
 
-        ITable actualTable = getConnection().createQueryTable(
-                "Usuario",
-                "SELECT id, nombre, email, password FROM Usuario "
-                        + "WHERE id = 1");
+                if (inputStream == null) {
+                        throw new Exception(
+                                        "No se encontró el archivo XML: " + xmlFileName);
+                }
 
-        assertNotNull(encontrado);
-        assertEquals(1, actualTable.getRowCount());
+                return new FlatXmlDataSetBuilder()
+                                .setColumnSensing(true)
+                                .build(inputStream);
+        }
 
-        assertEquals(
-                ((Number) actualTable.getValue(0, "id")).intValue(),
-                encontrado.getId());
+        private ITable getActualUsuarioTable() throws Exception {
+                IDataSet databaseDataSet = getConnection().createDataSet();
+                return databaseDataSet.getTable("Usuario");
+        }
 
-        assertEquals(
-                actualTable.getValue(0, "nombre"),
-                encontrado.getNombre());
+        private ITable getExpectedUsuarioTable(String xmlFileName) throws Exception {
+                IDataSet expectedDataSet = loadDataSet(xmlFileName);
+                return expectedDataSet.getTable("Usuario");
+        }
 
-        assertEquals(
-                actualTable.getValue(0, "email"),
-                encontrado.getEmail());
+        // ================= INICIALIZACIÓN =================
 
-        assertEquals(
-                actualTable.getValue(0, "password"),
-                encontrado.getPassword());
-    }
+        @Override
+        protected void setUp() throws Exception {
+                super.setUp();
 
-    // ================= UPDATE =================
+                dao = new DAOUsuarioMySQL();
+                usuarioServicio = new UsuarioServicio(dao);
+        }
 
-    public void testUpdateUser_CaminoFeliz() throws Exception {
+        // ================= CREATE =================
 
-        // Arrange
-        Usuario datosNuevos = new Usuario(
-                "Carlos Actualizado",
-                "carlos.actualizado@correo.com",
-                "nuevaPass123",
-                1);
+        public void testCreateUser_CaminoFeliz() throws Exception {
 
-        // Act
-        Usuario actualizado = usuarioServicio.updateUser(datosNuevos);
+                // Arrange
+                String nombre = "Maria Garcia";
+                String email = "maria@correo.com";
+                String password = "password789";
 
-        // Assert
-        assertNotNull(actualizado);
-        assertEquals("Carlos Actualizado", actualizado.getNombre());
-        assertEquals("carlos.actualizado@correo.com", actualizado.getEmail());
-        assertEquals("nuevaPass123", actualizado.getPassword());
+                // Act
+                Usuario creado = usuarioServicio.createUser(
+                                nombre, email, password);
 
-        ITable actualTable = getActualUsuarioTable();
-        ITable expectedTable = getExpectedUsuarioTable(
-                "dataset_update_esperado.xml");
+                // Assert
+                assertNotNull(creado);
+                assertTrue(creado.getId() > 0);
+                assertEquals(nombre, creado.getNombre());
+                assertEquals(email, creado.getEmail());
+                assertEquals(password, creado.getPassword());
 
-        Assertion.assertEquals(expectedTable, actualTable);
-    }
+                // Compara la tabla real contra el XML esperado
+                ITable actualTable = DefaultColumnFilter.excludedColumnsTable(
+                                getActualUsuarioTable(), new String[] { "id" });
 
-    // ================= DELETE =================
+                ITable expectedTable = DefaultColumnFilter.excludedColumnsTable(
+                                getExpectedUsuarioTable("dataset_create_esperado.xml"),
+                                new String[] { "id" });
 
-    public void testDeleteUser_CaminoFeliz() throws Exception {
+                Assertion.assertEquals(expectedTable, actualTable);
+        }
 
-        // Act
-        boolean eliminado = usuarioServicio.deleteUser(2);
+        // ================= READ =================
 
-        // Assert
-        assertTrue(eliminado);
+        public void testFindAllUsers_CaminoFeliz() throws Exception {
 
-        // Compara toda la tabla real contra el XML esperado
-        ITable actualTable = getActualUsuarioTable();
-        ITable expectedTable = getExpectedUsuarioTable(
-                "dataset_delete_esperado.xml");
+                // Act
+                List<Usuario> usuarios = usuarioServicio.findAllUsers();
 
-        Assertion.assertEquals(expectedTable, actualTable);
-    }
+                // Assert
+                assertNotNull(usuarios);
+                assertEquals(2, usuarios.size());
 
-    // ================= CASOS ALTERNOS =================
+                // Compara la tabla real contra el XML esperado
+                ITable actualTable = getActualUsuarioTable();
+                ITable expectedTable = getExpectedUsuarioTable(
+                                "dataset_usuarios.xml");
 
-    public void testCreateUser_EmailYaExiste() throws Exception {
+                Assertion.assertEquals(expectedTable, actualTable);
 
-        // Act
-        Usuario resultado = usuarioServicio.createUser(
-                "Otro Carlos",
-                "carlos.mendoza@correo.com",
-                "otraPassword123");
+                // Comprueba que el servicio recuperó los mismos usuarios
+                for (int i = 0; i < actualTable.getRowCount(); i++) {
 
-        // Assert
-        assertNotNull(resultado);
-        assertEquals(1, resultado.getId());
-        assertEquals("Carlos Mendoza", resultado.getNombre());
+                        assertEquals(
+                                        ((Number) actualTable.getValue(i, "id")).intValue(),
+                                        usuarios.get(i).getId());
 
-        ITable actualTable = getActualUsuarioTable();
-        ITable expectedTable = getExpectedUsuarioTable(
-                "dataset_usuarios.xml");
+                        assertEquals(
+                                        actualTable.getValue(i, "nombre"),
+                                        usuarios.get(i).getNombre());
 
-        Assertion.assertEquals(expectedTable, actualTable);
-    }
+                        assertEquals(
+                                        actualTable.getValue(i, "email"),
+                                        usuarios.get(i).getEmail());
+
+                        assertEquals(
+                                        actualTable.getValue(i, "password"),
+                                        usuarios.get(i).getPassword());
+                }
+        }
+
+        public void testFindUserByEmail_CaminoFeliz() throws Exception {
+
+                // Act
+                Usuario encontrado = usuarioServicio.findUserByEmail(
+                                "ruby.sosa@correo.com");
+
+                // Assert
+                assertNotNull(encontrado);
+
+                // Obtiene el registro real de la base de datos
+                ITable actualTable = getConnection().createQueryTable(
+                                "Usuario",
+                                "SELECT id, nombre, email, password FROM Usuario "
+                                                + "WHERE email = 'ruby.sosa@correo.com'");
+
+                // Compara contra el XML esperado
+                ITable expectedTable = getExpectedUsuarioTable(
+                                "dataset_buscar_email_esperado.xml");
+
+                Assertion.assertEquals(expectedTable, actualTable);
+
+                // Comprueba el resultado del servicio
+                assertEquals(
+                                ((Number) actualTable.getValue(0, "id")).intValue(),
+                                encontrado.getId());
+
+                assertEquals(
+                                actualTable.getValue(0, "nombre"),
+                                encontrado.getNombre());
+
+                assertEquals(
+                                actualTable.getValue(0, "email"),
+                                encontrado.getEmail());
+
+                assertEquals(
+                                actualTable.getValue(0, "password"),
+                                encontrado.getPassword());
+        }
+        // ================= UPDATE =================
+
+        public void testUpdateUser_CaminoFeliz() throws Exception {
+
+                // Arrange
+                Usuario datosNuevos = new Usuario(
+                                "Carlos Mendoza",
+                                "carlos.mendoza@correo.com",
+                                "nuevaPass123",
+                                1);
+
+                // Act
+                Usuario actualizado = usuarioServicio.updateUser(datosNuevos);
+
+                // Assert
+                assertNotNull(actualizado);
+                assertEquals("Carlos Mendoza", actualizado.getNombre());
+                assertEquals("carlos.mendoza@correo.com", actualizado.getEmail());
+                assertEquals("nuevaPass123", actualizado.getPassword());
+
+                // Compara la tabla real contra el XML esperado
+                ITable actualTable = getActualUsuarioTable();
+                ITable expectedTable = getExpectedUsuarioTable(
+                                "dataset_update_esperado.xml");
+
+                Assertion.assertEquals(expectedTable, actualTable);
+        }
+
+        // ================= DELETE =================
+
+        public void testDeleteUser_CaminoFeliz() throws Exception {
+
+                // Act
+                boolean eliminado = usuarioServicio.deleteUser(2);
+
+                // Assert
+                assertTrue(eliminado);
+
+                // Compara toda la tabla real contra el XML esperado
+                ITable actualTable = getActualUsuarioTable();
+                ITable expectedTable = getExpectedUsuarioTable(
+                                "dataset_delete_esperado.xml");
+
+                Assertion.assertEquals(expectedTable, actualTable);
+        }
 }

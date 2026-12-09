@@ -206,9 +206,9 @@ public class CalculadoraTest {
         // Act
         double resultadoEjecucion = calculadora.divide(operador1, operador2);
 
-        // Assert: en Java con double (IEEE 754), dividir un positivo entre 0.0 retorna Infinity
+        // Assert: en Java con double (IEEE 754), dividir un positivo entre 0.0 retorna
+        // Infinity
         assertTrue(Double.isInfinite(resultadoEjecucion));
         assertEquals(resultadoEsperado, resultadoEjecucion, 0.01);
     }
 }
-

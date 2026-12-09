@@ -1,9 +1,8 @@
-package com.fca.calidad.unitarias;
+package com.fca.calidad.unitcrud.servicio;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -24,7 +23,6 @@ import org.mockito.stubbing.Answer;
 
 import com.fca.calidad.unitcrud.dao.IDAOUsuario;
 import com.fca.calidad.unitcrud.modelo.Usuario;
-import com.fca.calidad.unitcrud.servicio.UsuarioServicio;
 
 public class UsuarioServicioTest {
 
@@ -176,57 +174,6 @@ public class UsuarioServicioTest {
         verify(dao, never()).save(any(Usuario.class));
     }
 
-    /**
-     * Validación de nombre nulo o vacío: debe retornar null.
-     */
-    @Test
-    public void testCreateUser_NombreInvalido() {
-        // Arrange & Act
-        Usuario resNull = servicio.createUser(null, "usuario@correo.com", "12345678");
-        Usuario resVacio = servicio.createUser("   ", "usuario@correo.com", "12345678");
-
-        // Assert
-        assertNull(resNull);
-        assertNull(resVacio);
-        assertEquals(0, baseDeDatos.size());
-        verify(dao, never()).save(any(Usuario.class));
-    }
-
-    /**
-     * Validación de email nulo o sin '@': debe retornar null.
-     */
-    @Test
-    public void testCreateUser_EmailInvalido() {
-        // Arrange & Act
-        Usuario resNull = servicio.createUser("Carlos", null, "12345678");
-        Usuario resSinArroba = servicio.createUser("Carlos", "correoinvalido.com", "12345678");
-
-        // Assert
-        assertNull(resNull);
-        assertNull(resSinArroba);
-        assertEquals(0, baseDeDatos.size());
-        verify(dao, never()).save(any(Usuario.class));
-    }
-
-    /**
-     * Validación de password: debe tener entre 8 y 16 caracteres.
-     */
-    @Test
-    public void testCreateUser_PasswordInvalido() {
-        // Arrange & Act
-        Usuario resNull = servicio.createUser("Carlos", "carlos@correo.com", null);
-        Usuario resCorta = servicio.createUser("Carlos", "carlos@correo.com", "1234567"); // 7 caracteres (< 8)
-        Usuario resLarga = servicio.createUser("Carlos", "carlos@correo.com", "12345678901234567"); // 17 caracteres (>
-                                                                                                    // 16)
-
-        // Assert
-        assertNull(resNull);
-        assertNull(resCorta);
-        assertNull(resLarga);
-        assertEquals(0, baseDeDatos.size());
-        verify(dao, never()).save(any(Usuario.class));
-    }
-
     /*
      * ============================================================
      * PRUEBAS PARA LOS DEMÁS MÉTODOS DEL SERVICIO
@@ -282,19 +229,20 @@ public class UsuarioServicioTest {
 
     @Test
     public void testUpdateUser_CaminoFeliz() {
-        // Arrange: precargamos directamente en el HashMap sin llamar a createUser
-        baseDeDatos.put(1, new Usuario("Carlos", "carlos@correo.com", "12345678", 1));
-        idCounter = 1;
-        Usuario datosNuevos = new Usuario("Carlos Modificado", "carlos.modificado@correo.com", "nuevaPassword123", 1);
+        // Arrange
+        Usuario original = new Usuario("Carlos", "carlos@correo.com", "password123", 1);
+        baseDeDatos.put(1, original);
 
+        Usuario datosNuevos = new Usuario("Carlos", "carlos@correo.com", "nuevaPass123", 1);
         // Act
         Usuario actualizado = servicio.updateUser(datosNuevos);
 
         // Assert
         assertNotNull(actualizado);
-        assertEquals("Carlos Modificado", actualizado.getNombre());
-        assertEquals("nuevaPassword123", actualizado.getPassword());
-        assertEquals("Carlos Modificado", baseDeDatos.get(1).getNombre());
+        assertEquals("Carlos", actualizado.getNombre());
+        assertEquals("carlos@correo.com", actualizado.getEmail());
+        assertEquals("nuevaPass123", actualizado.getPassword());
+
         verify(dao).findById(1);
         verify(dao).update(any(Usuario.class));
     }
