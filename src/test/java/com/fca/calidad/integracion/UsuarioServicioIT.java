@@ -1,5 +1,5 @@
 
-package com.fca.calidad.unitarias;
+package com.fca.calidad.integracion;
 
 import java.io.InputStream;
 import java.util.List;
