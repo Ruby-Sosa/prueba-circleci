@@ -20,6 +20,20 @@ jobs:
       # Checkout the code as the first step.
       - checkout
 
+      - run:
+        name: Instalar dependencias de Chrome
+        command: |
+          sudo apt-get update
+          sudo apt-get install -y libnspr4 libnss3
+
+      - run:
+        name: B    uild
+        command: mvn -B -DskipTests clean pac        kage
+
+      - run    :
+        na    me: Test
+        command: mvn test
+
       # Use mvn clean and package as the standard maven build phase
       - run:
           name: Build
