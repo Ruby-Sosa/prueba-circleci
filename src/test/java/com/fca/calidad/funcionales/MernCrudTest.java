@@ -37,12 +37,17 @@ public class MernCrudTest {
                 WebDriverManager.chromedriver().setup();
 
                 ChromeOptions options = new ChromeOptions();
-                // Necesario en Selenium 4.5.x para evitar error 403 con Chrome 111+
+
+                // Configuración para ejecutar Chrome en CircleCI
+                options.addArguments("--headless=new");
+                options.addArguments("--no-sandbox");
+                options.addArguments("--disable-dev-shm-usage");
+                options.addArguments("--disable-gpu");
+                options.addArguments("--window-size=1920,1080");
                 options.addArguments("--remote-allow-origins=*");
 
                 driver = new ChromeDriver(options);
-                driver.manage().window().maximize();
-                // Tiempo amplio por posible arranque en frío del servidor gratuito en Render
+
                 wait = new WebDriverWait(driver, Duration.ofSeconds(45));
                 driver.get(BASE_URL);
         }
