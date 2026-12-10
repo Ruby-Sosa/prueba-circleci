@@ -13,7 +13,7 @@ jobs:
           name: Instalar dependencias para Selenium
           command: |
             sudo apt-get update
-            sudo apt-get install -y libnspr4 libnss3
+            sudo apt-get install -y libnspr4 libnss3 libxcb1
 
       - run:
           name: Build
