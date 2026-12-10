@@ -1,6 +1,9 @@
 
 version: 2.1
 
+orbs:
+  browser-tools: circleci/browser-tools@1.1
+
 jobs:
   build-and-test:
     docker:
@@ -9,11 +12,7 @@ jobs:
     steps:
       - checkout
 
-      - run:
-          name: Instalar dependencias para Selenium
-          command: |
-            sudo apt-get update
-            sudo apt-get install -y libnspr4 libnss3 libxcb1
+      - browser-tools/install-browser-tools
 
       - run:
           name: Build
